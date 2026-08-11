@@ -1,6 +1,6 @@
-import './index.css'
-
 import {Component} from 'react'
+import HistoryItem from '../HistoryItem'
+import './index.css'
 
 const initialHistoryList = [
   {
@@ -82,96 +82,68 @@ const initialHistoryList = [
 class BrowserHistory extends Component {
   state = {
     searchInput: '',
-    latestHistoryList: initialHistoryList,
-    isTrue: false,
+
+    historyList: initialHistoryList,
   }
 
-  FillFunction = value => {
-    const {latestHistoryList} = this.state
-    const newHistoryList = latestHistoryList.filter(
-      eachValue => eachValue.id !== value,
-    )
-    if (newHistoryList.length === 0) {
-      this.setState({latestHistoryList: newHistoryList, isTrue: true})
-    } else {
-      this.setState({latestHistoryList: newHistoryList})
-    }
+  onChangeSearchInput = event => {
+    this.setState({searchInput: event.target.value})
   }
 
-  ChangeFunction = e => {
-    this.setState({searchInput: e.target.value})
+  deleteHistory = id => {
+    this.setState(prevState => ({
+      historyList: prevState.historyList.filter(
+        eachHistory => eachHistory.id !== id,
+      ),
+    }))
   }
 
   render() {
-    const {searchInput, latestHistoryList} = this.state
-    let {isTrue} = this.state
-    const newHistoryList = latestHistoryList.filter(eachValue =>
-      eachValue.title.toLowerCase().includes(searchInput.toLowerCase()),
+    const {searchInput, historyList} = this.state
+
+    const searchResults = historyList.filter(eachHistory =>
+      eachHistory.title.toLowerCase().includes(searchInput.toLowerCase()),
     )
-    if (newHistoryList.length === 0) {
-      isTrue = true
-    }
+
     return (
       <div className="app-container">
-        <div className="history-container">
+        <div className="top-bar">
           <img
             src="https://assets.ccbp.in/frontend/react-js/history-website-logo-img.png"
-            className="history-image"
             alt="app logo"
+            className="app-logo"
           />
-          <div className="search-folder">
-            <img
-              src="https://assets.ccbp.in/frontend/react-js/search-img.png"
-              alt="search"
-              className="search-logo"
-            />
+          <div className="search-bar-container">
+            <div className="search-icon-container">
+              <img
+                src="https://assets.ccbp.in/frontend/react-js/search-img.png"
+                alt="search"
+                className="search-icon"
+              />
+            </div>
             <input
               type="search"
-              className="input-element"
-              placeholder="search hisrtory"
-              onChange={this.ChangeFunction}
+              className="search-input"
+              placeholder="Search history"
               value={searchInput}
+              onChange={this.onChangeSearchInput}
             />
           </div>
         </div>
-
-        <div className="content-holder">
-          {!isTrue && (
-            <ul className="inner-holder">
-              {newHistoryList.map(eachObject => (
-                <li key={eachObject.id} className="items-holder">
-                  <p className="time">{eachObject.timeAccessed}</p>
-                  <div className="icon-holder">
-                    <img
-                      src={eachObject.logoUrl}
-                      className="logo-element"
-                      alt="domain logo"
-                    />
-                    <div className="logo-content">
-                      <p className="name">{eachObject.title}</p>
-                      <p className="website">{eachObject.domainUrl}</p>
-                    </div>
-                  </div>
-                  <button
-                    className="delete-button"
-                    data-testid="delete"
-                    type="button"
-                    onClick={() => this.FillFunction(eachObject.id)}
-                  >
-                    <img
-                      className="delete-icon"
-                      src="https://assets.ccbp.in/frontend/react-js/delete-img.png"
-                      alt="delete"
-                    />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {isTrue && (
-            <div className="empty-container">
-              <p className="empty-element">There is no history to show</p>
+        <div className="history-container">
+          {searchResults.length === 0 ? (
+            <p className="empty-history-text">There is no history to show</p>
+          ) : (
+            <div className="history-list-card">
+              <ul className="history-list-container">
+                {searchResults.map(eachHistory => (
+                  <HistoryItem
+                    key={eachHistory.id}
+                    historyDetails={eachHistory}
+                    deleteHistory={this.deleteHistory}
+                  />
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -179,4 +151,5 @@ class BrowserHistory extends Component {
     )
   }
 }
+
 export default BrowserHistory
